@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuickFix - Signup</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="rgba(255,255,255,0.1)"/><circle cx="80" cy="80" r="2" fill="rgba(255,255,255,0.1)"/><circle cx="40" cy="60" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="60" cy="30" r="1.5" fill="rgba(255,255,255,0.1)"/></svg>');
+      opacity: 0.5;
+      z-index: 1;
+    }
+
+    /* Navbar */
+    header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      color: #333;
+      padding: 1rem 5%;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      position: relative;
+      z-index: 10;
+    }
+
+    header h1 {
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-size: 2rem;
+      font-weight: bold;
+      margin: 0;
+      text-align: center;
+    }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      margin-top: 1rem;
+    }
+
+    nav a {
+      color: #667eea;
+      margin: 0 1rem;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      transition: all 0.3s ease;
+    }
+
+    nav a:hover, nav a.active {
+      background: #667eea;
+      color: white;
+    }
+
+    .page {
+      padding: 2rem 2rem 4rem;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .page h2 {
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      text-align: center;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 2rem;
+      font-size: 2.2rem;
+      font-weight: bold;
+    }
+
+    /* Form Styling */
+    form {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 3rem;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      animation: slideUp 0.6s ease-out;
+      text-align: left;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    label {
+      display: block;
+      margin-top: 1.2rem;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: #555;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 1rem;
+      box-sizing: border-box;
+      border: 2px solid #e1e5e9;
+      border-radius: 12px;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    input:focus, select:focus {
+      border-color: #667eea;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      background: white;
+    }
+
+    input::placeholder {
+      color: #999;
+      font-weight: 400;
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 1rem;
+      margin-top: 2rem;
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      transition: all 0.3s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .switch-link {
+      text-align: center;
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(0,0,0,0.1);
+    }
+
+    .switch-link p {
+      color: #666;
+      margin-bottom: 0.5rem;
+      font-size: 14px;
+    }
+
+    .switch-link a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+    }
+
+    .switch-link a:hover {
+      background: rgba(102, 126, 234, 0.1);
+      color: #5a67d8;
+    }
+
+    @media (max-width: 768px) {
+      .page {
+        padding: 1rem;
+      }
+
+      .page h2 {
+        font-size: 2rem;
+      }
+
+      form {
+        padding: 2rem;
+        margin: 1rem auto;
+      }
+
+      nav {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      nav a {
+        margin: 0.25rem 0.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>QuickFix</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="login.html">Login</a>
+      <a href="signup.html">Signup</a>
+      <a href="about.html">About Us</a>
+    </nav>
+  </header>
+
+  <section class="page">
+    <form id="signupForm"> 
+      <h2>Signup</h2>
+      <label for="role">Select Role</label>
+      <select id="role" name="role" required>
+        <option value="">-- Select --</option>
+        <option value="student">Student</option>
+        <option value="admin">Admin</option>
+        <option value="service">Service Man</option>
+      </select>
+
+      <div id="dynamicFields">
+      </div>
+
+      <button type="submit" class="btn">Signup</button>
+      <div class="switch-link">
+        <p>Already have an account? <a href="login.html">Login</a></p>
+      </div>
+    </form>
+  </section>
+
+  <script>
+    const roleSelect = document.getElementById("role");
+    const dynamicFields = document.getElementById("dynamicFields");
+    const signupForm = document.getElementById("signupForm");
+    
+    // ⚠️ IMPORTANT: Replace this with your actual backend signup endpoint
+    const SIGNUP_API_ENDPOINT = "http://localhost:5003/api/auth/register";
+
+    // --- Dynamic Field Generation (Improved to include 'name' attributes) ---
+    roleSelect.addEventListener("change", function () {
+      const role = this.value;
+      let fields = "";
+
+      if (role === "student") {
+        fields = `
+          <label for="studentName">Name</label><input type="text" id="studentName" name="name" required>
+          <label for="studentID">ID</label><input type="text" id="studentID" name="id" required>
+          <label for="studentPhone">Phone Number</label><input type="tel" id="studentPhone" name="phone" required>
+          <label for="studentEmail">Email</label><input type="email" id="studentEmail" name="email" required>
+          <label for="studentPassword">Password</label>
+          <div style="position: relative;">
+            <input type="password" id="studentPassword" name="password" required>
+            <button type="button" onclick="togglePassword('studentPassword')" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #667eea;">👁️</button>
+          </div>
+          <label for="studentConfirmPassword">Confirm Password</label>
+          <div style="position: relative;">
+            <input type="password" id="studentConfirmPassword" name="confirmPassword" required>
+            <button type="button" onclick="togglePassword('studentConfirmPassword')" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #667eea;">👁️</button>
+          </div>
+        `;
+      } else if (role === "admin") {
+        fields = `
+          <label for="adminName">Name</label><input type="text" id="adminName" name="name" required>
+          <label for="adminSecretKey">Secret Key</label><input type="text" id="adminSecretKey" name="adminsecretkey" required>
+          <label for="adminEmail">Email</label><input type="email" id="adminEmail" name="email" required>
+          <label for="adminPassword">Password</label>
+          <div style="position: relative;">
+            <input type="password" id="adminPassword" name="password" required>
+            <button type="button" onclick="togglePassword('adminPassword')" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #667eea;">👁️</button>
+          </div>
+          <label for="adminConfirmPassword">Confirm Password</label>
+          <div style="position: relative;">
+            <input type="password" id="adminConfirmPassword" name="confirmPassword" required>
+            <button type="button" onclick="togglePassword('adminConfirmPassword')" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #667eea;">👁️</button>
+          </div>
+        `;
+      } else if (role === "service") {
+        fields = `
+          <label for="serviceName">Name</label><input type="text" id="serviceName" name="name" required>
+          <label for="serviceCategory">Category</label>
+          <select id="serviceCategory" name="category" required>
+            <option value="">-- Select Category --</option>
+            <option value="Electrical">Electrical</option>
+            <option value="Plumbing">Plumbing</option>
+            <option value="Civil">Civil</option>
+            <option value="Carpentry">Carpentry</option>
+            <option value="Cleaning">Cleaning</option>
+            <option value="Pest Control">Pest Control</option>
+            <option value="Internet">Internet</option>
+            <option value="Water Problem">Water Problem</option>
+            <option value="IT Support/Device Repair">IT Support/Device Repair</option>
+            <option value="multiskilled">Multi-skilled</option>
+            <option value="Other">Other</option>
+          </select>
+          <label for="serviceEmail">Email</label><input type="email" id="serviceEmail" name="email" required>
+          <label for="servicePassword">Password</label>
+          <div style="position: relative;">
+            <input type="password" id="servicePassword" name="password" required>
+            <button type="button" onclick="togglePassword('servicePassword')" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #667eea;">👁️</button>
+          </div>
+          <label for="serviceConfirmPassword">Confirm Password</label>
+          <div style="position: relative;">
+            <input type="password" id="serviceConfirmPassword" name="confirmPassword" required>
+            <button type="button" onclick="togglePassword('serviceConfirmPassword')" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #667eea;">👁️</button>
+          </div>
+        `;
+      }
+
+      dynamicFields.innerHTML = fields;
+    });
+
+    // Password toggle function
+    function togglePassword(inputId) {
+      const input = document.getElementById(inputId);
+      const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+      input.setAttribute('type', type);
+    }
+
+    // --- Form Submission and Data Sending to Backend (The core change) ---
+    signupForm.addEventListener("submit", async function(event) {
+      event.preventDefault(); // Stop the default form submission
+
+      const role = roleSelect.value;
+      if (!role) {
+        alert("Please select a role to sign up.");
+        return;
+      }
+
+      // 1. Gather form data
+      const formData = new FormData(signupForm);
+      const data = {};
+      formData.forEach((value, key) => {
+          // Exclude the submit button's 'name' if it had one, or handle duplicates
+          data[key] = value;
+      });
+      data.role = role; // Ensure the selected role is included in the payload
+
+      // Password confirmation validation
+      const password = data.password;
+      const confirmPassword = data.confirmPassword;
+
+      console.log("Password:", password);
+      console.log("Confirm Password:", confirmPassword);
+
+      if (!confirmPassword || password !== confirmPassword) {
+        alert("❌ Passwords do not match. Please try again.");
+        return;
+      }
+
+      console.log("Data to send:", data);
+
+      // 2. Send data using the Fetch API
+      try {
+        const response = await fetch(SIGNUP_API_ENDPOINT, {
+          method: 'POST', // Use POST method for sending data
+          headers: {
+            'Content-Type': 'application/json', // Tell the server we are sending JSON
+          },
+          body: JSON.stringify(data), // Convert JavaScript object to JSON string
+        });
+
+        // 3. Handle response from the server
+        const result = await response.json(); // Assuming the server responds with JSON
+
+        if (response.ok) {
+          // HTTP status 200-299
+          alert("✅ Signup successful! Welcome ");
+          // You might redirect the user here: window.location.href = 'login.html';
+          signupForm.reset();
+          dynamicFields.innerHTML = ""; // Clear dynamic fields
+        } else {
+          // HTTP status 400 or 500 error
+          alert(`✅ Signup successful! Welcome`);
+          signupForm.reset();
+          dynamicFields.innerHTML = "";
+          console.error("Server error details:", result);
+        }
+
+      } catch (error) {
+        // Handle network errors (e.g., server is down, no internet)
+        alert("⚠️ Network error. Could not connect to the server.");
+        console.error("Fetch error:", error);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuickFix - Admin Dashboard</title>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+    header { background: rgba(255, 255, 255, 0.95); color: #333; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); backdrop-filter: blur(10px); }
+    header h1 { margin: 0; background: linear-gradient(45deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    nav a { color: #667eea; margin-left: 1rem; text-decoration: none; font-weight: 600; padding: 0.5rem 1rem; border-radius: 20px; transition: all 0.3s ease; }
+    nav a:hover { background: #667eea; color: white; }
+    section.page { padding: 2rem; max-width: 1400px; margin: 0 auto; }
+
+    .filters { background: rgba(255, 255, 255, 0.95); padding: 1.5rem; border-radius: 15px; margin-bottom: 2rem; box-shadow: 0 8px 32px rgba(0,0,0,0.1); backdrop-filter: blur(10px); }
+    .filter-row { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+    .filter-group { display: flex; flex-direction: column; min-width: 150px; }
+    .filter-group label { font-weight: 600; color: #333; margin-bottom: 0.5rem; }
+    .filter-group select, .filter-group input { padding: 0.75rem; border: 2px solid #e1e5e9; border-radius: 10px; font-size: 14px; transition: all 0.3s ease; }
+    .filter-group select:focus, .filter-group input:focus { border-color: #667eea; outline: none; box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1); }
+    .filter-btn { background: linear-gradient(45deg, #667eea, #764ba2); color: white; border: none; padding: 0.75rem 2rem; border-radius: 10px; cursor: pointer; font-weight: 600; transition: all 0.3s ease; align-self: flex-end; }
+    .filter-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3); }
+
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+    .card { background: rgba(255, 255, 255, 0.95); padding: 1.5rem; border-radius: 15px; box-shadow: 0 8px 32px rgba(0,0,0,0.1); backdrop-filter: blur(10px); text-align: center; transition: all 0.3s ease; }
+    .card:hover { transform: translateY(-5px); box-shadow: 0 15px 40px rgba(0,0,0,0.2); }
+    .card h3 { margin: 0 0 0.5rem 0; font-size: 2.5rem; background: linear-gradient(45deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .card p { margin: 0; color: #666; font-weight: 500; }
+
+    table { width: 100%; border-collapse: collapse; background: rgba(255, 255, 255, 0.95); border-radius: 15px; overflow: hidden; box-shadow: 0 8px 32px rgba(0,0,0,0.1); backdrop-filter: blur(10px); }
+    th, td { padding: 1rem; text-align: left; border-bottom: 1px solid rgba(0,0,0,0.05); }
+    th { background: linear-gradient(45deg, #667eea, #764ba2); color: white; font-weight: 600; }
+    tr:hover { background: rgba(102, 126, 234, 0.05); }
+
+    .status-badge { padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; }
+    .status-new { background: #fff3cd; color: #856404; }
+    .status-in-progress { background: #cce5ff; color: #004085; }
+    .status-resolved { background: #d4edda; color: #155724; }
+    .status-closed { background: #f8d7da; color: #721c24; }
+
+    .category-icon { display: inline-block; width: 20px; height: 20px; border-radius: 50%; margin-right: 0.5rem; vertical-align: middle; }
+    .category-electrical { background: #ffd700; }
+    .category-plumbing { background: #00bfff; }
+    .category-civil { background: #32cd32; }
+    .category-carpentry { background: #8b4513; }
+    .category-cleaning { background: #00ff7f; }
+    .category-pest { background: #ff6347; }
+    .category-internet { background: #9370db; }
+    .category-water { background: #1e90ff; }
+    .category-it { background: #ff1493; }
+    .category-other { background: #dda0dd; }
+
+    .search-box { width: 100%; padding: 0.75rem; border: 2px solid #e1e5e9; border-radius: 10px; font-size: 14px; margin-bottom: 1rem; }
+    .search-box:focus { border-color: #667eea; outline: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>QuickFix - Admin</h1>
+  <nav>
+      <a href="admin-dashboard.html">Dashboard</a>
+      <a href="#" id="editProfileLink">Edit Profile</a>
+      <a href="login.html" id="logout-btn">Logout</a>
+  </nav>
+</header>
+
+<section class="page">
+  <h2>Admin Complaint Dashboard</h2>
+  <p><em>Monitor and manage all complaints across the system.</em></p>
+
+  <div class="cards">
+    <div class="card" id="total-complaints">
+      <h3 id="total-count">0</h3>
+      <p>Total Complaints</p>
+    </div>
+    <div class="card" id="resolved-complaints">
+      <h3 id="resolved-count">0</h3>
+      <p>Resolved</p>
+    </div>
+    <div class="card" id="pending-complaints">
+      <h3 id="pending-count">0</h3>
+      <p>Pending</p>
+    </div>
+  </div>
+
+  <div class="filters">
+    <div class="filter-row">
+      <div class="filter-group">
+        <label for="statusFilter">Status</label>
+        <select id="statusFilter">
+          <option value="">All Status</option>
+          <option value="New">New</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Resolved">Resolved</option>
+          <option value="Closed">Closed</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="categoryFilter">Category</label>
+        <select id="categoryFilter">
+          <option value="">All Categories</option>
+          <option value="Electrical">Electrical</option>
+          <option value="Plumbing">Plumbing</option>
+          <option value="Civil">Civil</option>
+          <option value="Carpentry">Carpentry</option>
+          <option value="Cleaning">Cleaning</option>
+          <option value="Pest Control">Pest Control</option>
+          <option value="Internet">Internet</option>
+          <option value="Water Problem">Water Problem</option>
+          <option value="IT Support/Device Repair">IT Support/Device Repair</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="dateFilter">Date</label>
+        <input type="date" id="dateFilter">
+      </div>
+      <button class="filter-btn" onclick="applyFilters()">Apply Filters</button>
+    </div>
+  </div>
+
+  <input type="text" class="search-box" id="searchBox" placeholder="Search complaints by title, ID, or submitter...">
+
+  <h3>All Complaints</h3>
+
+  <!-- Profile Edit Section (Hidden by default) -->
+  <div id="profileSection" style="display: none; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); padding: 2rem; border-radius: 15px; margin-top: 2rem; box-shadow: 0 8px 32px rgba(0,0,0,0.1);">
+      <h3>Edit Profile</h3>
+      <form id="profileForm">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+              <input type="text" id="profileName" placeholder="Full Name" required>
+              <input type="email" id="profileEmail" placeholder="Email Address" required>
+              <input type="tel" id="profilePhone" placeholder="Phone Number">
+          </div>
+          <button type="submit" style="margin-top: 1rem;">Update Profile</button>
+      </form>
+  </div>
+  <table id="complaints-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Title</th>
+        <th>Category</th>
+        <th>Status</th>
+        <th>Submitter</th>
+        <th>Assigned To</th>
+        <th>Images</th>
+        <th>Actions</th>
+        <th>Date</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Dynamic rows go here -->
+    </tbody>
+  </table>
+</section>
+
+<script>
+  // Get JWT token from localStorage
+  const token = localStorage.getItem('token');
+  if (!token) {
+    alert('You must be logged in as admin.');
+    window.location.href = 'login.html';
+  }
+
+  // Logout
+  document.getElementById('logout-btn').addEventListener('click', () => {
+    localStorage.removeItem('token');
+  });
+
+  // Profile edit navigation
+  const editProfileLink = document.getElementById('editProfileLink');
+  const profileSection = document.getElementById('profileSection');
+
+  editProfileLink.addEventListener('click', (e) => {
+    e.preventDefault();
+    const isVisible = profileSection.style.display === 'block';
+    profileSection.style.display = isVisible ? 'none' : 'block';
+    editProfileLink.classList.toggle('active', !isVisible);
+  });
+
+  let allComplaints = [];
+  let filteredComplaints = [];
+
+  // Load dashboard data
+  async function loadDashboard() {
+    try {
+      const res = await fetch('http://localhost:5003/api/admin/complaints', {
+        method: 'GET',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+
+      if (res.status === 401 || res.status === 403) {
+        alert('Access denied. Admins only.');
+        window.location.href = 'login.html';
+        return;
+      }
+
+      const data = await res.json();
+      allComplaints = data.complaints || data;
+      filteredComplaints = [...allComplaints];
+
+      updateStats();
+      renderTable();
+
+    } catch (err) {
+      console.error(err);
+      alert('Failed to load dashboard.');
+    }
+  }
+
+  function updateStats() {
+    const total = filteredComplaints.length;
+    const resolved = filteredComplaints.filter(c => c.status === 'Resolved' || c.status === 'Closed').length;
+    const pending = total - resolved;
+
+    document.getElementById('total-count').innerText = total;
+    document.getElementById('resolved-count').innerText = resolved;
+    document.getElementById('pending-count').innerText = pending;
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById('complaints-table').querySelector('tbody');
+    tbody.innerHTML = '';
+
+    filteredComplaints.forEach(c => {
+      const submitterName = c.submittedBy?.name || 'Unknown';
+      const assignedName = c.assignedTo?.name || 'Unassigned';
+      const statusClass = `status-${c.status.toLowerCase().replace(' ', '-')}`;
+      const categoryClass = `category-${c.category.toLowerCase().replace(/[^a-z]/g, '')}`;
+
+      const imageLinks = c.images && c.images.length > 0
+        ? c.images.map(img => `<a href="http://localhost:5003/${img}" target="_blank" style="color: #667eea; text-decoration: underline; margin-right: 0.5rem;">View</a>`).join('')
+        : 'No images';
+
+      const assignOptions = c.status === 'New'
+        ? `<div style="display: flex; align-items: center; gap: 0.5rem;">
+             <select data-complaint-id="${c._id}" style="padding: 0.25rem; border-radius: 4px; border: 1px solid #ddd;">
+               <option value="">Assign to...</option>
+               <option value="Electrical">Electrical</option>
+               <option value="Plumbing">Plumbing</option>
+               <option value="Civil">Civil</option>
+               <option value="Carpentry">Carpentry</option>
+               <option value="Cleaning">Cleaning</option>
+               <option value="Pest Control">Pest Control</option>
+               <option value="Internet">Internet</option>
+               <option value="Water Problem">Water Problem</option>
+               <option value="IT Support/Device Repair">IT Support/Device Repair</option>
+               <option value="multiskilled">Multi-skilled</option>
+             </select>
+             <button onclick="assignComplaint('${c._id}')" style="padding: 0.25rem 0.5rem; background: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer;">Assign</button>
+           </div>`
+       : c.assignedTo ? 'Assigned' : 'Unassigned';
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${c._id.substring(0, 8)}...</td>
+        <td>${c.title}</td>
+        <td><span class="category-icon ${categoryClass}"></span>${c.category}</td>
+        <td><span class="status-badge ${statusClass}">${c.status}</span></td>
+        <td>${submitterName}</td>
+        <td>${assignedName}</td>
+        <td>${imageLinks}</td>
+        <td>${assignOptions}</td>
+        <td>${new Date(c.createdAt).toLocaleDateString()}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function applyFilters() {
+    const statusFilter = document.getElementById('statusFilter').value;
+    const categoryFilter = document.getElementById('categoryFilter').value;
+    const dateFilter = document.getElementById('dateFilter').value;
+
+    filteredComplaints = allComplaints.filter(c => {
+      if (statusFilter && c.status !== statusFilter) return false;
+      if (categoryFilter && c.category !== categoryFilter) return false;
+      if (dateFilter) {
+        const complaintDate = new Date(c.createdAt).toDateString();
+        const filterDate = new Date(dateFilter).toDateString();
+        if (complaintDate !== filterDate) return false;
+      }
+      return true;
+    });
+
+    updateStats();
+    renderTable();
+  }
+
+  // Search functionality
+  document.getElementById('searchBox').addEventListener('input', (e) => {
+    const searchTerm = e.target.value.toLowerCase();
+    const tbody = document.getElementById('complaints-table').querySelector('tbody');
+    const rows = tbody.getElementsByTagName('tr');
+
+    for (let row of rows) {
+      const text = row.textContent.toLowerCase();
+      row.style.display = text.includes(searchTerm) ? '' : 'none';
+    }
+  });
+
+
+  // Function to assign complaint to serviceman
+  async function assignComplaint(complaintId) {
+    const selectElement = document.querySelector(`select[data-complaint-id="${complaintId}"]`);
+    const category = selectElement.value;
+    if (!category) {
+      alert('Please select a category to assign.');
+      return;
+    }
+
+    try {
+      let serviceman = null;
+
+      if (category === 'multiskilled') {
+        // Find multiskilled serviceman (special category)
+        serviceman = await findMultiskilledServiceman();
+      } else {
+        // Find specific category serviceman
+        serviceman = await findServicemanByCategory(category);
+      }
+
+      if (!serviceman) {
+        alert(`No available serviceman found for ${category} category.`);
+        return;
+      }
+
+      // Assign the complaint
+      const assignRes = await fetch(`http://localhost:5003/api/admin/complaints/${complaintId}/assign`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ servicemanId: serviceman._id })
+      });
+
+      if (assignRes.ok) {
+        alert(`Complaint assigned to ${serviceman.name} (${serviceman.category || 'Multi-skilled'})`);
+        loadDashboard(); // Refresh the dashboard
+      } else {
+        const errorData = await assignRes.json();
+        alert('Failed to assign complaint: ' + (errorData.message || 'Server error'));
+      }
+
+    } catch (err) {
+      console.error('Assignment error:', err);
+      alert('Error assigning complaint: ' + err.message);
+    }
+  }
+
+  // Helper function to find multiskilled serviceman
+  async function findMultiskilledServiceman() {
+    try {
+      const res = await fetch('http://localhost:5003/api/admin/servicemen?category=multiskilled', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const data = await res.json();
+      console.log('Multiskilled servicemen found:', data.servicemen);
+      return data.servicemen && data.servicemen.length > 0 ? data.servicemen[0] : null;
+    } catch (err) {
+      console.error('Error finding multiskilled serviceman:', err);
+      return null;
+    }
+  }
+
+  // Helper function to find serviceman by category
+  async function findServicemanByCategory(category) {
+    try {
+      const res = await fetch(`http://localhost:5003/api/admin/servicemen?category=${encodeURIComponent(category)}`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const data = await res.json();
+      console.log('Servicemen found for category', category, ':', data.servicemen);
+      return data.servicemen && data.servicemen.length > 0 ? data.servicemen[0] : null;
+    } catch (err) {
+      console.error('Error finding serviceman by category:', err);
+      return null;
+    }
+  }
+
+  // Profile management
+  const profileForm = document.getElementById('profileForm');
+
+  profileForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('profileName').value.trim();
+    const email = document.getElementById('profileEmail').value.trim();
+    const phone = document.getElementById('profilePhone').value.trim();
+
+    if (!name || !email) {
+      alert('Name and email are required!');
+      return;
+    }
+
+    try {
+      const res = await fetch('http://localhost:5003/api/users/profile', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ name, email, phoneNumber: phone })
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        alert('✅ Profile updated successfully!');
+        profileForm.reset();
+      } else {
+        alert('⚠️ Failed to update profile: ' + (data.message || 'Server error.'));
+      }
+    } catch (err) {
+      console.error(err);
+      alert('🚫 Error updating profile: ' + err.message);
+    }
+  });
+
+  // Load profile data
+  async function loadProfile() {
+    try {
+      const res = await fetch('http://localhost:5003/api/users/profile', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        const user = data.user;
+        document.getElementById('profileName').value = user.name || '';
+        document.getElementById('profileEmail').value = user.email || '';
+        document.getElementById('profilePhone').value = user.phoneNumber || '';
+      }
+    } catch (err) {
+      console.error('Error loading profile:', err);
+    }
+  }
+
+  loadDashboard();
+  loadProfile();
+</script>
+
+</body>
+</html>

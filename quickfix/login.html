@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | QuickFix</title>
+  <link rel="stylesheet" href="loginstyle.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="rgba(255,255,255,0.1)"/><circle cx="80" cy="80" r="2" fill="rgba(255,255,255,0.1)"/><circle cx="40" cy="60" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="60" cy="30" r="1.5" fill="rgba(255,255,255,0.1)"/></svg>');
+      opacity: 0.5;
+      z-index: 1;
+    }
+
+    .auth-container {
+      width: 90%;
+      max-width: 450px;
+      margin: 20px auto;
+      padding: 3rem;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      position: relative;
+      z-index: 2;
+      animation: slideUp 0.6s ease-out;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .auth-container h2 {
+      text-align: center;
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 2rem;
+      font-size: 2.2rem;
+      font-weight: bold;
+    }
+
+    input {
+      width: 100%;
+      margin: 0.8rem 0;
+      padding: 1rem;
+      border: 2px solid #e1e5e9;
+      border-radius: 12px;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    input:focus {
+      border-color: #667eea;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      background: white;
+    }
+
+    input::placeholder {
+      color: #999;
+      font-weight: 400;
+    }
+
+    button {
+      width: 100%;
+      margin: 1.5rem 0;
+      padding: 1rem;
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .switch-link {
+      text-align: center;
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(0,0,0,0.1);
+    }
+
+    .switch-link p {
+      color: #666;
+      margin-bottom: 0.5rem;
+      font-size: 14px;
+    }
+
+    .switch-link a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+    }
+
+    .switch-link a:hover {
+      background: rgba(102, 126, 234, 0.1);
+      color: #5a67d8;
+    }
+
+    /* Navbar adjustments for login page */
+    .navbar {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      z-index: 1000;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      padding: 1rem 5%;
+    }
+
+    .navbar h1 {
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-size: 1.8rem;
+      font-weight: bold;
+      margin: 0;
+    }
+
+    .navbar nav {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .navbar a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      transition: all 0.3s ease;
+    }
+
+    .navbar a:hover {
+      background: #667eea;
+      color: white;
+    }
+
+    /* Adjust body padding for fixed navbar */
+    body {
+      padding-top: 80px;
+    }
+
+    @media (max-width: 768px) {
+      .auth-container {
+        margin: 10px;
+        padding: 2rem;
+      }
+
+      .auth-container h2 {
+        font-size: 1.8rem;
+      }
+
+      .navbar nav {
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      body {
+        padding-top: 120px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <h1>QuickFix</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="login.html" class="active">Login</a>
+      <a href="signup.html">Signup</a>
+      <a href="about.html">About Us</a>
+    </nav>
+  </div>
+
+  <div class="auth-container">
+    <h2>Login</h2>
+    <form id="loginForm">
+      <input type="email" id="email" placeholder="Email Address" required>
+      <input type="password" id="password" placeholder="Password" required>
+      <div style="text-align: center; margin-top: 0.5rem;">
+        <button type="button" onclick="togglePassword('password')" style="background: none; border: none; cursor: pointer; color: #667eea; font-size: 14px; text-decoration: underline;">Show Password</button>
+      </div>
+      <button type="submit">Login</button>
+
+      <div class="switch-link">
+        <p>Don't have an account? <a href="signup.html">Sign up</a></p>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    // Password toggle function
+    function togglePassword(inputId) {
+      const input = document.getElementById(inputId);
+      const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+      input.setAttribute('type', type);
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value.trim();
+
+      if (!email || !password) {
+        alert("Please enter email and password!");
+        return;
+      }
+
+      try {
+        const res = await fetch("http://localhost:5003/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          alert(data.message || "Invalid credentials!");
+          return;
+        }
+
+        localStorage.setItem("token", data.token);
+        const payload = JSON.parse(atob(data.token.split('.')[1]));
+        const role = payload.role;
+
+        alert("Login successful as " + role + "!");
+        if (role === "admin") window.location.href = "admin-dashboard.html";
+        else if (role === "service") window.location.href = "serviceman-dashboard.html";
+        else window.location.href = "user-dashboard.html";
+
+      } catch (err) {
+        alert("Error connecting to server: " + err.message);
+      }
+    });
+  </script>
+</body>
+</html>

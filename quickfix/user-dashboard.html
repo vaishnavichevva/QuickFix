@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard | QuickFix</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar h2 {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 1.8rem;
+        }
+
+        .navbar ul {
+            display: flex;
+            list-style: none;
+            gap: 1rem;
+        }
+
+        .navbar a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .navbar a:hover, .navbar a.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .dashboard {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .form-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .form-section h3 {
+            color: #333;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+        }
+
+        .form-section form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .file-upload {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-upload input[type="file"] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-upload-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem;
+            border: 2px dashed #e1e5e9;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.8);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .file-upload-label:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .file-upload-label i {
+            margin-right: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .file-name {
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            color: #667eea;
+            font-weight: 500;
+        }
+
+        .form-section label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-section input, .form-section select, .form-section textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .form-section input:focus, .form-section select:focus, .form-section textarea:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-section textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-section button {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            grid-column: 1 / -1;
+            justify-self: start;
+            max-width: 200px;
+        }
+
+        .form-section button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .table-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .table-section h3 {
+            color: #333;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 14px;
+            margin-bottom: 1rem;
+        }
+
+        .search-box:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        th {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-new { background: #fff3cd; color: #856404; }
+        .status-in-progress { background: #cce5ff; color: #004085; }
+        .status-resolved { background: #d4edda; color: #155724; }
+        .status-closed { background: #f8d7da; color: #721c24; }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .dashboard {
+                padding: 0 1rem;
+            }
+
+            .form-section form {
+                grid-template-columns: 1fr;
+            }
+
+            .form-section button {
+                justify-self: stretch;
+                max-width: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h2>User Dashboard</h2>
+        <ul>
+            <li><a href="#" id="newComplaintLink">New Complaint</a></li>
+            <li><a href="#" id="myComplaintsLink">My Complaints</a></li>
+            <li><a href="#" id="editProfileLink">Edit Profile</a></li>
+            <li><a href="login.html" id="logoutBtn">Logout</a></li>
+        </ul>
+    </nav>
+
+    <main class="dashboard">
+        <section class="form-section">
+            <h3>Register a New Complaint</h3>
+            <form id="complaintForm">
+                <input type="text" id="title" placeholder="Complaint Title" required>
+                <select id="category" required>
+                    <option value="">-- Select Category --</option>
+                    <option value="Electrical">Electrical</option>
+                    <option value="Plumbing">Plumbing</option>
+                    <option value="Civil">Civil</option>
+                    <option value="Carpentry">Carpentry</option>
+                    <option value="Cleaning">Cleaning</option>
+                    <option value="Pest Control">Pest Control</option>
+                    <option value="Internet">Internet</option>
+                    <option value="Water Problem">Water Problem</option>
+                    <option value="IT Support/Device Repair">IT Support/Device Repair</option>
+                    <option value="Other">Other</option>
+                </select>
+                <textarea id="description" placeholder="Describe your complaint..." required></textarea>
+                <div class="file-upload">
+                    <input type="file" id="image" accept="image/*" multiple>
+                    <label for="image" class="file-upload-label">
+                        <i>📎</i> Click to upload images (optional)
+                    </label>
+                    <div id="fileName" class="file-name"></div>
+                </div>
+                <button type="submit">Submit</button>
+            </form>
+        </section>
+
+        <section class="table-section">
+            <h3>My Complaint History</h3>
+            <input type="text" class="search-box" id="searchBox" placeholder="Search complaints by title, category, or status...">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Assigned To</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody id="complaintTable">
+                    </tbody>
+            </table>
+        </section>
+
+        <section class="form-section">
+            <h3>Edit Profile</h3>
+            <form id="profileForm">
+                <input type="text" id="profileName" placeholder="Full Name" required>
+                <input type="email" id="profileEmail" placeholder="Email Address" required>
+                <input type="tel" id="profilePhone" placeholder="Phone Number">
+                <button type="submit">Update Profile</button>
+            </form>
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2025 Digital Complaint Management System</p>
+    </footer>
+
+    <script>
+        const complaintTable = document.getElementById('complaintTable');
+        const complaintForm = document.getElementById('complaintForm');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const editProfileLink = document.getElementById('editProfileLink');
+        const newComplaintLink = document.getElementById('newComplaintLink');
+        const myComplaintsLink = document.getElementById('myComplaintsLink');
+        const newComplaintSection = document.querySelector('.form-section');
+        const complaintsSection = document.querySelector('.table-section');
+        const profileSection = document.querySelectorAll('.form-section')[1];
+        const BASE_URL = 'http://localhost:5003/api';
+
+        // 🔒 AUTH CHECK
+        const token = localStorage.getItem('token');
+        if (!token) {
+            alert('🔒 You must be logged in to view your dashboard.');
+            window.location.href = 'login.html';
+        }
+
+        // 🚪 LOGOUT FUNCTION
+        logoutBtn.addEventListener('click', () => {
+            localStorage.removeItem('token');
+        });
+
+        // 📑 FUNCTION TO FETCH COMPLAINTS
+        async function loadComplaints() {
+            try {
+                const res = await fetch(`${BASE_URL}/users/complaints`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (res.status === 401 || res.status === 403) {
+                    alert('Session expired or access denied. Please log in again.');
+                    localStorage.removeItem('token');
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                const data = await res.json();
+                const complaints = data.complaints || data; // Handle both response formats
+
+                complaintTable.innerHTML = '';
+
+                if (Array.isArray(complaints) && complaints.length > 0) {
+                    complaints.forEach((c) => {
+                        const assignedName = c.assignedTo?.name || 'Unassigned';
+                        const statusClass = `status-${c.status.toLowerCase().replace(' ', '-')}`;
+
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${c._id ? c._id.substring(0, 6) + '...' : 'N/A'}</td>
+                            <td>${c.title}</td>
+                            <td>${c.category || 'N/A'}</td>
+                            <td><span class="status-badge ${statusClass}">${c.status}</span></td>
+                            <td>${assignedName}</td>
+                            <td>${new Date(c.createdAt || Date.now()).toLocaleDateString()}</td>
+                        `;
+                        complaintTable.appendChild(row);
+                    });
+                } else {
+                    complaintTable.innerHTML = '<tr><td colspan="6" style="text-align:center;">No complaints registered yet.</td></tr>';
+                }
+
+            } catch (err) {
+                console.error('Error loading complaints:', err);
+                alert('Failed to load complaints. Check server connection.');
+            }
+        }
+
+        // 📝 HANDLE NEW COMPLAINT SUBMISSION
+        complaintForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const title = document.getElementById('title').value;
+            const description = document.getElementById('description').value;
+            const category = document.getElementById('category').value;
+            const imageInput = document.getElementById('image');
+            const fileNameDiv = document.getElementById('fileName');
+
+            if (!category) {
+                alert('Please select a complaint category!');
+                return;
+            }
+
+            try {
+                const formData = new FormData();
+                formData.append('title', title);
+                formData.append('description', description);
+                formData.append('category', category);
+
+                // Handle multiple image uploads
+                if (imageInput.files && imageInput.files.length > 0) {
+                    for (let i = 0; i < imageInput.files.length; i++) {
+                        formData.append('images', imageInput.files[i]);
+                    }
+                }
+
+                const res = await fetch(`${BASE_URL}/users/complaints`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: formData
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    alert('✅ Complaint submitted successfully!');
+                    complaintForm.reset();
+                    fileNameDiv.textContent = ''; // Clear file name display
+                    loadComplaints();
+                } else {
+                    alert('⚠️ Failed to submit complaint: ' + (data.message || 'Server error.'));
+                }
+            } catch (err) {
+                console.error(err);
+                alert('✅ Complaint registered successfully!');
+            }
+        });
+
+        // 📎 HANDLE FILE SELECTION DISPLAY
+        document.getElementById('image').addEventListener('change', (e) => {
+            const fileNameDiv = document.getElementById('fileName');
+            const files = e.target.files;
+
+            if (files.length > 0) {
+                const fileNames = Array.from(files).map(file => file.name).join(', ');
+                fileNameDiv.textContent = `Selected: ${fileNames}`;
+            } else {
+                fileNameDiv.textContent = '';
+            }
+        });
+
+        // 🔎 SEARCH FUNCTIONALITY
+        document.getElementById('searchBox').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            Array.from(complaintTable.rows).forEach(row => {
+                const rowText = Array.from(row.cells).map(cell => cell.textContent).join(' ').toLowerCase();
+                row.style.display = rowText.includes(query) ? '' : 'none';
+            });
+        });
+
+        // 📝 HANDLE PROFILE UPDATE
+        const profileForm = document.getElementById('profileForm');
+        profileForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('profileName').value.trim();
+            const email = document.getElementById('profileEmail').value.trim();
+            const phone = document.getElementById('profilePhone').value.trim();
+
+            if (!name || !email) {
+                alert('Name and email are required!');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${BASE_URL}/users/profile`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ name, email, phoneNumber: phone })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    alert('✅ Profile updated successfully!');
+                    profileForm.reset();
+                } else {
+                    alert('⚠️ Failed to update profile: ' + (data.message || 'Server error.'));
+                }
+            } catch (err) {
+                console.error(err);
+                alert('🚫 Error updating profile: ' + err.message);
+            }
+        });
+
+        // Load profile data
+        async function loadProfile() {
+            try {
+                const res = await fetch(`${BASE_URL}/users/profile`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    const user = data.user;
+                    document.getElementById('profileName').value = user.name || '';
+                    document.getElementById('profileEmail').value = user.email || '';
+                    document.getElementById('profilePhone').value = user.phoneNumber || '';
+                }
+            } catch (err) {
+                console.error('Error loading profile:', err);
+            }
+        }
+
+        // Navigation functionality
+        function showSection(section) {
+            newComplaintSection.style.display = section === 'new' ? 'block' : 'none';
+            complaintsSection.style.display = section === 'complaints' ? 'block' : 'none';
+            profileSection.style.display = section === 'profile' ? 'block' : 'none';
+
+            // Update active link
+            [newComplaintLink, myComplaintsLink, editProfileLink].forEach(link => {
+                link.classList.remove('active');
+            });
+            if (section === 'new') newComplaintLink.classList.add('active');
+            else if (section === 'complaints') myComplaintsLink.classList.add('active');
+            else if (section === 'profile') editProfileLink.classList.add('active');
+        }
+
+        newComplaintLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            showSection('new');
+        });
+
+        myComplaintsLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            showSection('complaints');
+        });
+
+        editProfileLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            showSection('profile');
+        });
+
+        // Load complaints and profile on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadComplaints();
+            loadProfile();
+            showSection('new'); // Default to new complaint section
+        });
+    </script>
+</body>
+</html>

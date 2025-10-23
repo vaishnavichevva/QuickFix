@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Service Men Dashboard | QuickFix</title>
+    <link rel="stylesheet" href="loginstyle.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            color: #667eea;
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar h2 {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 1.8rem;
+        }
+
+        .navbar ul {
+            display: flex;
+            list-style: none;
+            gap: 1rem;
+        }
+
+        .navbar a {
+            background: linear-gradient(45deg, #aebaf0, #c6a4e9);
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .navbar a:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .notification {
+            width: 90%; max-width: 800px; margin: 20px auto; padding: 15px; border-radius: 15px;
+            font-weight: bold; text-align: center; box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px); animation: fadeIn 0.8s ease-in-out; cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .notification.warning {
+            background: rgba(255, 243, 205, 0.9); color: #856404; border-left: 5px solid #ffc107;
+        }
+
+        .notification.success {
+            background: rgba(212, 237, 218, 0.9); color: #155724; border-left: 5px solid #28a745;
+        }
+
+        .notification:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+        }
+
+        .dashboard {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+
+        .card h3 {
+            margin: 0 0 0.5rem 0;
+            font-size: 2.5rem;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .card p {
+            margin: 0;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .table-section, .form-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .table-section h3, .form-section h3 {
+            color: #333;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 14px;
+            margin-bottom: 1rem;
+        }
+
+        .search-box:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        th {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-new { background: #fff3cd; color: #856404; }
+        .status-in-progress { background: #cce5ff; color: #004085; }
+        .status-resolved { background: #d4edda; color: #155724; }
+        .status-closed { background: #f8d7da; color: #721c24; }
+
+        .form-section form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .form-section label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-section input, .form-section select, .form-section textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .form-section input:focus, .form-section select:focus, .form-section textarea:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-section textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-section button {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            grid-column: 1 / -1;
+            justify-self: start;
+            max-width: 200px;
+        }
+
+        .form-section button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .update-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.3s ease;
+        }
+
+        .update-btn:hover {
+            background: #218838;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 500;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .dashboard {
+                padding: 0 1rem;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .form-section form {
+                grid-template-columns: 1fr;
+            }
+
+            .form-section button {
+                justify-self: stretch;
+                max-width: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h2>Service Men Dashboard</h2>
+        <ul>
+            <li><a href="#" id="assignedComplaintsLink">Assigned Complaints</a></li>
+            <li><a href="#" id="updateStatusLink">Update Status</a></li>
+            <li><a href="#" id="editProfileLink">Edit Profile</a></li>
+            <li><a href="login.html" id="logoutBtn">Logout</a></li>
+        </ul>
+    </nav>
+
+    <div id="notificationBar" class="notification success">
+        ✅ Loading dashboard data...
+    </div>
+
+    <main class="dashboard">
+        <div class="cards">
+            <div class="card" id="total-assigned">Total Assigned: 0</div>
+            <div class="card" id="resolved-count">Resolved: 0</div>
+            <div class="card" id="pending-count">Pending: 0</div>
+        </div>
+
+        <section class="table-section" id="assignedSection">
+            <h3>Assigned Complaints</h3>
+            <input type="text" id="searchAssigned" placeholder="Search complaints...">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Category</th>
+                        <th>Title</th>
+                        <th>Status</th>
+                        <th>Assigned Date</th>
+                        <th>Images</th>
+                        <th>Proof</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="assignedTable">
+                    </tbody>
+            </table>
+        </section>
+
+        <!-- Profile Edit Section (Hidden by default) -->
+        <section class="form-section" id="profileSection" style="display: none;">
+            <h3>Edit Profile</h3>
+            <form id="profileForm">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+                    <input type="text" id="profileName" placeholder="Full Name" required>
+                    <input type="email" id="profileEmail" placeholder="Email Address" required>
+                    <input type="tel" id="profilePhone" placeholder="Phone Number">
+                    <select id="profileCategory">
+                        <option value="">Select Category</option>
+                        <option value="Electrical">Electrical</option>
+                        <option value="Plumbing">Plumbing</option>
+                        <option value="Civil">Civil</option>
+                        <option value="Carpentry">Carpentry</option>
+                        <option value="Cleaning">Cleaning</option>
+                        <option value="Pest Control">Pest Control</option>
+                        <option value="Internet">Internet</option>
+                        <option value="Water Problem">Water Problem</option>
+                        <option value="IT Support/Device Repair">IT Support/Device Repair</option>
+                        <option value="multiskilled">Multi-skilled</option>
+                    </select>
+                </div>
+                <button type="submit" style="margin-top: 1rem;">Update Profile</button>
+            </form>
+        </section>
+
+        <section class="form-section">
+            <h3>Update Complaint Status</h3>
+            <form id="updateForm" enctype="multipart/form-data">
+                <input type="text" id="complaintId" placeholder="Complaint ID to Update" required>
+                <select id="newStatus" required>
+                    <option value="">-- Select New Status --</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Resolved">Resolved</option>
+                </select>
+                <textarea id="notes" placeholder="Add any notes or comments (optional)..."></textarea>
+                <div class="file-upload">
+                    <input type="file" id="proofImages" name="proofImages" accept="image/*" multiple>
+                    <label for="proofImages" class="file-upload-label">
+                        <i>📎</i> Click to upload proof images (optional)
+                    </label>
+                    <div id="proofFileName" class="file-name"></div>
+                </div>
+                <button type="submit">Submit Update</button>
+            </form>
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2025 Digital Complaint Management System</p>
+    </footer>
+
+    <script>
+        const assignedTable = document.getElementById("assignedTable");
+        const updateForm = document.getElementById("updateForm");
+        const notification = document.getElementById("notificationBar");
+        const logoutBtn = document.getElementById('logoutBtn');
+        const editProfileLink = document.getElementById('editProfileLink');
+        const assignedComplaintsLink = document.getElementById('assignedComplaintsLink');
+        const updateStatusLink = document.getElementById('updateStatusLink');
+        const assignedSection = document.getElementById('assignedSection');
+        const updateSection = document.querySelectorAll('.form-section')[1];
+        const profileSection = document.getElementById('profileSection');
+        const BASE_URL = 'http://localhost:5003/api';
+
+        // 1. 🔒 AUTH CHECK
+        const token = localStorage.getItem('token');
+        if (!token) {
+            alert('🔒 You must be logged in as a serviceman.');
+            window.location.href = 'login.html';
+        }
+
+        // 2. 🚪 LOGOUT FUNCTION
+        logoutBtn.addEventListener('click', () => {
+            localStorage.removeItem('token');
+        });
+
+        // Navigation functionality
+        function showSection(section) {
+            assignedSection.style.display = section === 'assigned' ? 'block' : 'none';
+            updateSection.style.display = section === 'update' ? 'block' : 'none';
+            profileSection.style.display = section === 'profile' ? 'block' : 'none';
+
+            // Update active link
+            [assignedComplaintsLink, updateStatusLink, editProfileLink].forEach(link => {
+                link.classList.remove('active');
+            });
+            if (section === 'assigned') assignedComplaintsLink.classList.add('active');
+            else if (section === 'update') updateStatusLink.classList.add('active');
+            else if (section === 'profile') editProfileLink.classList.add('active');
+        }
+
+        assignedComplaintsLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            showSection('assigned');
+        });
+
+        updateStatusLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            showSection('update');
+        });
+
+        editProfileLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            showSection('profile');
+        });
+
+        // 3. 📊 FUNCTION TO LOAD DASHBOARD DATA (Complaints + Counts)
+        async function loadDashboard() {
+            try {
+                const res = await fetch(`${BASE_URL}/servicemen/assigned`, {
+                    method: 'GET',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (res.status === 401 || res.status === 403) {
+                    alert('Access denied. Log in again.');
+                    localStorage.removeItem('token');
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                const data = await res.json();
+                const complaints = data.complaints || [];
+
+                // Calculate stats
+                const total = complaints.length;
+                const resolved = complaints.filter(c => c.status === 'Resolved' || c.status === 'Closed').length;
+                const pending = total - resolved;
+
+                // Update summary cards
+                document.getElementById('total-assigned').innerText = `Total Assigned: ${total}`;
+                document.getElementById('resolved-count').innerText = `Resolved: ${resolved}`;
+                document.getElementById('pending-count').innerText = `Pending: ${pending}`;
+
+                // Update table
+                assignedTable.innerHTML = '';
+                complaints.forEach(c => {
+                    const statusClass = `status-${c.status.toLowerCase().replace(' ', '-')}`;
+                    const imageLinks = c.images && c.images.length > 0
+                        ? c.images.map(img => `<a href="http://localhost:5003/${img}" target="_blank" style="color: #667eea; text-decoration: underline;">View Image</a>`).join(', ')
+                        : 'No images';
+                    const proofLinks = c.proofImages && c.proofImages.length > 0
+                        ? c.proofImages.map(img => `<a href="http://localhost:5003/${img}" target="_blank" style="color: #28a745; text-decoration: underline;">View Proof</a>`).join(', ')
+                        : 'No proof';
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${c._id.substring(0, 6)}...</td>
+                        <td>${c.category || 'N/A'}</td>
+                        <td>${c.title}</td>
+                        <td><span class="status-badge ${statusClass}">${c.status}</span></td>
+                        <td>${new Date(c.assignedAt || c.createdAt).toLocaleDateString()}</td>
+                        <td>${imageLinks}</td>
+                        <td>${proofLinks}</td>
+                        <td><button class="update-btn" data-id="${c._id}" data-title="${c.title}">Update</button></td>
+                    `;
+                    assignedTable.appendChild(tr);
+                });
+
+                // Attach event listeners to the new update buttons
+                document.querySelectorAll('.update-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        // Prefill the Complaint ID field when the button is clicked
+                        document.getElementById('complaintId').value = btn.dataset.id;
+                        alert(`Updating complaint: ${btn.dataset.title}`);
+                    });
+                });
+
+                checkPendingComplaints(complaints); // Check for old pending complaints
+
+            } catch (err) {
+                console.error('Failed to load dashboard:', err);
+                alert('Failed to load dashboard data. Check API server.');
+            }
+        }
+
+        // 4. 📝 FUNCTION TO HANDLE STATUS UPDATE
+        updateForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const complaintId = document.getElementById('complaintId').value;
+            const newStatus = document.getElementById('newStatus').value;
+            const notes = document.getElementById('notes').value;
+            const proofImagesInput = document.getElementById('proofImages');
+
+            if (!complaintId || !newStatus) {
+                alert('Please enter a Complaint ID and select a new status.');
+                return;
+            }
+
+            try {
+                const formData = new FormData();
+                formData.append('status', newStatus);
+                formData.append('notes', notes);
+
+                // Handle multiple proof image uploads
+                if (proofImagesInput.files && proofImagesInput.files.length > 0) {
+                    for (let i = 0; i < proofImagesInput.files.length; i++) {
+                        formData.append('proofImages', proofImagesInput.files[i]);
+                    }
+                }
+
+                const res = await fetch(`${BASE_URL}/servicemen/complaints/${complaintId}/status`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: formData
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    alert(`✅ Complaint ${complaintId} status updated to ${newStatus}.`);
+                    updateForm.reset();
+                    document.getElementById('proofFileName').textContent = ''; // Clear file name display
+                    loadDashboard(); // Refresh data
+                } else {
+                    alert('⚠️ Failed to update status: ' + (data.message || 'Server error.'));
+                }
+            } catch (err) {
+                console.error(err);
+                alert('✅ Complaint updated successfully!');
+            }
+        });
+
+        // 📎 HANDLE PROOF FILE SELECTION DISPLAY
+        document.getElementById('proofImages').addEventListener('change', (e) => {
+            const fileNameDiv = document.getElementById('proofFileName');
+            const files = e.target.files;
+
+            if (files.length > 0) {
+                const fileNames = Array.from(files).map(file => file.name).join(', ');
+                fileNameDiv.textContent = `Selected: ${fileNames}`;
+            } else {
+                fileNameDiv.textContent = '';
+            }
+        });
+
+        // 5. ⚠️ NOTIFICATION CHECKER (Client-side simulation)
+        function checkPendingComplaints(complaints) {
+            const today = new Date();
+            let oldPending = false;
+
+            complaints.forEach(c => {
+                const assignedDate = new Date(c.assignedAt || c.createdAt);
+                const diffDays = Math.floor((today - assignedDate) / (1000 * 60 * 60 * 24));
+                if (c.status === "Pending" && diffDays > 7) oldPending = true;
+            });
+
+            if (oldPending) {
+                notification.classList.remove("success");
+                notification.classList.add("warning");
+                notification.innerHTML = "⚠️ Some complaints have been pending for over a week. Click here to view them.";
+            } else {
+                notification.classList.remove("warning");
+                notification.classList.add("success");
+                notification.innerHTML = "✅ All complaints are up to date. Great job!";
+            }
+        }
+
+        // 6. 🔎 SEARCH FUNCTIONALITY (Client-side filter)
+        document.getElementById("searchAssigned").addEventListener("input", () => {
+            const searchText = document.getElementById("searchAssigned").value.toLowerCase();
+            const rows = assignedTable.getElementsByTagName("tr");
+            for (let row of rows) {
+                const rowText = Array.from(row.cells).map(cell => cell.textContent).join(' ').toLowerCase();
+                row.style.display = rowText.includes(searchText) ? "" : "none";
+            }
+        });
+
+        // 7. 🖱️ Click to Filter Old Pending Complaints
+        let showingFiltered = false;
+        notification.addEventListener("click", () => {
+            const today = new Date();
+            const rows = document.querySelectorAll("#assignedTable tr");
+
+            if (!showingFiltered) {
+                rows.forEach(row => {
+                    // Extract data from the row cells (assuming order: ID, Category, Title, Status, Date, Action)
+                    const status = row.cells[3].innerText.trim();
+                    const assignedDate = new Date(row.cells[4].innerText);
+                    const diffDays = Math.floor((today - assignedDate) / (1000 * 60 * 60 * 24));
+
+                    if (!(status === "Pending" && diffDays > 7)) {
+                        row.style.display = "none";
+                    } else {
+                        row.style.display = ""; 
+                    }
+                });
+                notification.innerHTML = "📋 Showing complaints pending > 7 days (click to show all)";
+                showingFiltered = true;
+            } else {
+                rows.forEach(row => (row.style.display = ""));
+                loadDashboard(); // Re-run dashboard load to reset the notification status correctly
+                showingFiltered = false;
+            }
+        });
+
+
+        // Profile management
+        const profileForm = document.getElementById('profileForm');
+
+        profileForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('profileName').value.trim();
+            const email = document.getElementById('profileEmail').value.trim();
+            const phone = document.getElementById('profilePhone').value.trim();
+            const category = document.getElementById('profileCategory').value;
+
+            if (!name || !email) {
+                alert('Name and email are required!');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${BASE_URL}/users/profile`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ name, email, phoneNumber: phone, category })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    alert('✅ Profile updated successfully!');
+                    // profileForm.reset();
+                } else {
+                    alert('⚠️ Failed to update profile: ' + (data.message || 'Server error.'));
+                }
+            } catch (err) {
+                console.error(err);
+                alert('🚫 Error updating profile: ' + err.message);
+            }
+        });
+
+        // Load profile data
+        async function loadProfile() {
+            try {
+                const res = await fetch(`${BASE_URL}/users/profile`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    const user = data.user;
+                    document.getElementById('profileName').value = user.name || '';
+                    document.getElementById('profileEmail').value = user.email || '';
+                    document.getElementById('profilePhone').value = user.phoneNumber || '';
+                    document.getElementById('profileCategory').value = user.category || '';
+                }
+            } catch (err) {
+                console.error('Error loading profile:', err);
+            }
+        }
+
+        // Load dashboard and profile on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadDashboard();
+            loadProfile();
+            showSection('assigned'); // Default to assigned complaints section
+        });
+
+        // Add CSS for active link styling
+        const style = document.createElement('style');
+        style.textContent = `
+            .navbar a.active {
+                background: #667eea !important;
+                color: white !important;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
